@@ -16,7 +16,14 @@
         {%- endif -%}
 
         {%- if schema.title -%}
-            {%- if schema.depth == 0 %}{{ " " }}<h1>{{ schema.title }}</h1>{% else %}<h4>{{ schema.title }}</h4>{%- endif -%}
+            {%- if schema.depth == 0 %}
+                {%- set schema_prop_matches = schema.iterate_properties | selectattr("property_display_name", "equalto", "$schema") | list %}
+                {%- if schema_prop_matches and schema_prop_matches[0].is_const %}
+                    {{ " " }}<h1>{{ schema_prop_matches[0].const_value.split('/')[-1] }}</h1>
+                {%- else %}
+                    {{ " " }}<h1>{{ schema.title }}</h1>
+                {%- endif %}
+            {% else %}<h4>{{ schema.title }}</h4>{%- endif -%}
         {%- endif -%}
 
         {# Display type #}
